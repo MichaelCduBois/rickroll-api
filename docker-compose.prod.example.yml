@@ -1,0 +1,41 @@
+services:
+  traefik:
+    image: traefik:v3.6.1
+    command:
+      # - --api.insecure=true
+      # - --api.dashboard=true
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:6565
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.myresolver.acme.tlschallenge=true
+      - --certificatesresolvers.myresolver.acme.email=${HTTPS_EMAIL}
+      - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json
+    labels:
+      # - traefik.enable=true
+      - traefik.http.routers.traefik.rule=Host(`traefik.rickroll-api.io`)
+      - traefik.http.routers.traefik.entrypoints=websecure
+      - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.routers.traefik.tls=true
+      - traefik.http.routers.traefik.tls.certresolver=myresolver
+    ports:
+      - 80:6565
+      - 443:443
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    restart: always
+
+  rickroll-api:
+    image: ghcr.io/rickroll-api/rickroll-api:latest
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.rickroll-api.rule=Host(`rickroll-api.io`)
+      - traefik.http.routers.rickroll-api.entrypoints=websecure
+      - traefik.http.routers.rickroll-api.tls=true
+      - traefik.http.routers.rickroll-api.tls.certresolver=myresolver
+      - traefik.http.services.rickroll-api.loadbalancer.server.port=6565
+      - traefik.http.middlewares.rickroll-api.ratelimit.average=100
+    restart: always
