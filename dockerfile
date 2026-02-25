@@ -16,7 +16,7 @@ FROM golang:1.26.0-alpine3.23 AS builder
 WORKDIR /app
 COPY ./ ./
 COPY --from=base /go/pkg/mod /go/pkg/mod
-RUN CGO_ENABLED=0 GOOS=linux go build -o /rickrollapi cmd/rickrollapi.go
+RUN CGO_ENABLED=0 GOOS=linux go build -o ./rickrollapi ./cmd/rickrollapi.go
 
 # production image
 FROM gcr.io/distroless/static-debian11 AS release
