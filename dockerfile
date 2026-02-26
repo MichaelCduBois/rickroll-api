@@ -14,12 +14,12 @@ EXPOSE 6565
 # build production binary
 FROM golang:1.26.0-alpine3.23 AS builder
 WORKDIR /app
-COPY ./ ./
+COPY . ./
 COPY --from=base /go/pkg/mod /go/pkg/mod
-RUN CGO_ENABLED=0 GOOS=linux go build -o ./rickrollapi ./cmd/rickrollapi.go
+RUN CGO_ENABLED=0 GOOS=linux go build -o bin/rickrollapi cmd/api.go
 
 # production image
-FROM gcr.io/distroless/static-debian11 AS release
-COPY --from=builder /rickrollapi /rickrollapi
+FROM gcr.io/distroless/static-debian12 AS release
+COPY --from=builder /app/bin/rickrollapi /rickrollapi
 EXPOSE 6565
 ENTRYPOINT ["/rickrollapi"]
