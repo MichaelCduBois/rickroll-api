@@ -29,10 +29,10 @@ services:
     restart: always
 
   rickroll-api:
-    image: ghcr.io/rickroll-api/rickroll-api:latest
+    image: ghcr.io/michaelcdubois/rickroll-api:latest
     labels:
       - traefik.enable=true
-      - traefik.http.routers.rickroll-api.rule=Host(`rickroll-api.io`)
+      - traefik.http.routers.rickroll-api.rule=PathPrefix(`/`)
       - traefik.http.routers.rickroll-api.entrypoints=websecure
       - traefik.http.routers.rickroll-api.tls=true
       - traefik.http.routers.rickroll-api.tls.certresolver=myresolver
