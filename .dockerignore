@@ -1,0 +1,12 @@
+# directories
+.git
+.github
+
+# individual files
+.air.toml
+.dockerignore
+.gitignore
+README.md
+docker-compose.prod.example.yml
+docker-compose.yml
+dockerfile
